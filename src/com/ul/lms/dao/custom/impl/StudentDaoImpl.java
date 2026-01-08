@@ -8,7 +8,6 @@ import org.hibernate.Session;
 import org.hibernate.query.Query;
 
 import java.sql.SQLException;
-import java.util.Collections;
 import java.util.List;
 
 public class StudentDaoImpl implements StudentDao {

@@ -1,9 +1,6 @@
 package com.ul.lms.util;
 
-import com.ul.lms.entity.Book;
-import com.ul.lms.entity.Laptop;
-import com.ul.lms.entity.Program;
-import com.ul.lms.entity.Student;
+import com.ul.lms.entity.*;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.Metadata;
@@ -25,7 +22,7 @@ public class HibernateUtil {
 
     private static SessionFactory buildSessionFactory() {
         StandardServiceRegistry standardRegistry = new StandardServiceRegistryBuilder().configure("hibernate.cfg.xml").build();
-        Metadata metadata = new MetadataSources(standardRegistry).addAnnotatedClass(Student.class).addAnnotatedClass(Program.class).addAnnotatedClass(Laptop.class).addAnnotatedClass(Book.class).getMetadataBuilder().applyImplicitNamingStrategy(ImplicitNamingStrategyJpaCompliantImpl.INSTANCE).build();
+        Metadata metadata = new MetadataSources(standardRegistry).addAnnotatedClass(Student.class).addAnnotatedClass(Program.class).addAnnotatedClass(Laptop.class).addAnnotatedClass(Book.class).addAnnotatedClass(Registration.class).getMetadataBuilder().applyImplicitNamingStrategy(ImplicitNamingStrategyJpaCompliantImpl.INSTANCE).build();
         return metadata.getSessionFactoryBuilder().build();
     }
 

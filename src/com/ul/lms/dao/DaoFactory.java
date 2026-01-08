@@ -1,5 +1,6 @@
 package com.ul.lms.dao;
 
+import com.ul.lms.dao.custom.impl.LaptopDaoImpl;
 import com.ul.lms.dao.custom.impl.StudentDaoImpl;
 
 public class DaoFactory {
@@ -23,7 +24,7 @@ public class DaoFactory {
             case BOOK:
                 return null;
             case LAPTOP:
-                return null;
+                return (T) new LaptopDaoImpl();
             case PROGRAM:
                 return null;
             default:
