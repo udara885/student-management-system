@@ -10,5 +10,5 @@ public interface LaptopBo {
 
     public List<LaptopDto> findAllLaptops() throws SQLException, ClassNotFoundException;
 
-    public void deleteLaptop(Long id) throws SQLException, ClassNotFoundException;
+    public void deleteLaptop(long id) throws SQLException, ClassNotFoundException;
 }

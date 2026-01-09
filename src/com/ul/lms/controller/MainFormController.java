@@ -2,10 +2,14 @@ package com.ul.lms.controller;
 
 import com.ul.lms.bo.BoFactory;
 import com.ul.lms.bo.custom.LaptopBo;
+import com.ul.lms.bo.custom.ProgramBo;
 import com.ul.lms.bo.custom.StudentBo;
+import com.ul.lms.dto.CustomRegistrationDto;
 import com.ul.lms.dto.LaptopDto;
+import com.ul.lms.dto.ProgramDto;
 import com.ul.lms.dto.StudentDto;
 import com.ul.lms.view.tm.LaptopTm;
+import com.ul.lms.view.tm.ProgramTm;
 import com.ul.lms.view.tm.StudentTm;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -29,7 +33,6 @@ public class MainFormController {
     public TableColumn colSeeMore;
     public Button btnStudentSave;
     public TextField txtLaptopBrand;
-    public TextField txtSearch;
     public TableView<LaptopTm> tblLaptop;
     public TableColumn colLapId;
     public TableColumn colBrand;
@@ -38,9 +41,28 @@ public class MainFormController {
     public TextField txtStudentSearch;
     public TextField txtLapSearch;
     public Button btnLaptopSave;
+    public TextField txtTitle;
+    public TextField txtCredit;
+    public Button btnProgramSave;
+    public TextField txtProgramSearch;
+    public TableView<ProgramTm> tblProgram;
+    public TableColumn colProgramId;
+    public TableColumn colTitle;
+    public TableColumn colCredit;
+    public TableColumn colDeleteProgram;
+    public TextField txtRegistrationSearch;
+    public TableView<CustomRegistrationDto> tblRegistration;
+    public TableColumn colRegId;
+    public TableColumn colRegDate;
+    public TableColumn colStudent;
+    public TableColumn colProgram;
+    public ComboBox<Long> cmbStudents;
+    public Button btnRegister;
+    public ComboBox<Long> cmbPrograms;
 
     private final StudentBo studentBo = BoFactory.getInstance().getBo(BoFactory.BoType.STUDENT);
     private final LaptopBo laptopBo = BoFactory.getInstance().getBo(BoFactory.BoType.LAPTOP);
+    private final ProgramBo programBo = BoFactory.getInstance().getBo(BoFactory.BoType.PROGRAM);
 
     public void initialize() throws SQLException, ClassNotFoundException {
         colStudentId.setCellValueFactory(new PropertyValueFactory<>("id"));
@@ -51,9 +73,20 @@ public class MainFormController {
         colLapId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colBrand.setCellValueFactory(new PropertyValueFactory<>("brand"));
         colLapDelete.setCellValueFactory(new PropertyValueFactory<>("deleteBtn"));
+        colProgramId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colTitle.setCellValueFactory(new PropertyValueFactory<>("title"));
+        colCredit.setCellValueFactory(new PropertyValueFactory<>("credit"));
+        colDeleteProgram.setCellValueFactory(new PropertyValueFactory<>("deleteBtn"));
+        colRegId.setCellValueFactory(new PropertyValueFactory<>("deleteBtn"));
+        colRegDate.setCellValueFactory(new PropertyValueFactory<>("date"));
+        colStudent.setCellValueFactory(new PropertyValueFactory<>("student"));
+        colProgram.setCellValueFactory(new PropertyValueFactory<>("title"));
         loadAllStudents();
         loadAllStudentsForLaptopSection();
         loadAllLaptops();
+        loadAllPrograms();
+        loadAllProgramsForRegistration();
+        loadAllRegistrations();
         //------------Listener-------------
         tblStudent.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (null != newValue) {
@@ -72,6 +105,12 @@ public class MainFormController {
             observableList.add(dto.getId());
         }
         cmbStudent.setItems(observableList);
+        cmbStudents.setItems(observableList);
+    }
+
+    private void loadAllProgramsForRegistration() throws SQLException, ClassNotFoundException {
+        ObservableList<Long> observableList = FXCollections.observableArrayList(programBo.findAllStudentIds());
+        cmbPrograms.setItems(observableList);
     }
 
     private StudentTm selectedStudentTm = null;
@@ -179,5 +218,70 @@ public class MainFormController {
             });
         }
         tblLaptop.setItems(tmList);
+    }
+
+    public void btnSaveProgramOnAction(ActionEvent actionEvent) {
+        try {
+            ProgramDto dto = new ProgramDto();
+            dto.setTitle(txtTitle.getText());
+            dto.setCredit(Integer.parseInt(txtCredit.getText()));
+            programBo.saveProgram(dto);
+            new Alert(Alert.AlertType.INFORMATION, "Program Saved").show();
+            loadAllPrograms();
+            loadAllProgramsForRegistration();
+            txtTitle.clear();
+            txtCredit.clear();
+        } catch (Exception e) {
+            new Alert(Alert.AlertType.ERROR, "Try Again").show();
+        }
+    }
+
+    private void loadAllPrograms() throws SQLException, ClassNotFoundException {
+        ObservableList<ProgramTm> tmList = FXCollections.observableArrayList();
+        for (ProgramDto dto : programBo.findAllPrograms()) {
+            Button deleteButton = new Button("Delete");
+            deleteButton.setStyle("-fx-background-color: #c0392b");
+            deleteButton.setTextFill(Color.color(1, 1, 1));
+            ProgramTm tm = new ProgramTm(dto.getId(), dto.getTitle(), dto.getCredit(), deleteButton);
+            tmList.add(tm);
+            deleteButton.setOnAction(e -> {
+                Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure?", ButtonType.YES, ButtonType.NO);
+                Optional<ButtonType> selectedButtonData = alert.showAndWait();
+                if (selectedButtonData.get().equals(ButtonType.YES)) {
+                    try {
+                        programBo.deleteProgram(tm.getId());
+                        new Alert(Alert.AlertType.INFORMATION, "Program Deleted!").show();
+                        loadAllPrograms();
+                    } catch (Exception ex) {
+                        new Alert(Alert.AlertType.ERROR, "Try Again!").show();
+                    }
+                }
+            });
+        }
+        tblProgram.setItems(tmList);
+    }
+
+    public void newProgramOnAction(ActionEvent actionEvent) {
+        txtTitle.clear();
+        txtCredit.clear();
+    }
+
+    public void newLaptopOnAction(ActionEvent actionEvent) {
+
+    }
+
+    public void btnRegisterOnAction(ActionEvent actionEvent) {
+        try {
+            programBo.register(cmbStudents.getValue(), cmbPrograms.getValue());
+            new Alert(Alert.AlertType.INFORMATION, "Registration saved").show();
+            loadAllRegistrations();
+        } catch (Exception e) {
+            new Alert(Alert.AlertType.ERROR, "Try Again").show();
+        }
+    }
+
+    private void loadAllRegistrations() {
+        ObservableList<CustomRegistrationDto> list = FXCollections.observableArrayList(programBo.findAllRegistrations());
+        tblRegistration.setItems(list);
     }
 }

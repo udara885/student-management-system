@@ -12,11 +12,12 @@ import java.util.List;
 
 public class LaptopBoImpl implements LaptopBo {
     LaptopDao laptopDao = DaoFactory.getInstance().getDao(DaoFactory.DaoType.LAPTOP);
+
     @Override
     public void saveLaptop(LaptopDto dto) throws SQLException, ClassNotFoundException {
         Laptop laptop = new Laptop();
         laptop.setBrand(dto.getBrand());
-        laptopDao.saveLaptopWithStudentId(dto.getId(),laptop);
+        laptopDao.saveLaptopWithStudentId(dto.getId(), laptop);
     }
 
     @Override
@@ -30,7 +31,7 @@ public class LaptopBoImpl implements LaptopBo {
     }
 
     @Override
-    public void deleteLaptop(Long id) throws SQLException, ClassNotFoundException {
+    public void deleteLaptop(long id) throws SQLException, ClassNotFoundException {
         laptopDao.delete(id);
     }
 }

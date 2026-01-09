@@ -2,6 +2,7 @@ package com.ul.lms.bo;
 
 import com.ul.lms.bo.custom.impl.LaptopBoImpl;
 import com.ul.lms.bo.custom.impl.StudentBoImpl;
+import com.ul.lms.bo.custom.impl.ProgramBoImpl;
 
 public class BoFactory {
     private static BoFactory boFactory;
@@ -26,7 +27,7 @@ public class BoFactory {
             case LAPTOP:
                 return (T) new LaptopBoImpl();
             case PROGRAM:
-                return null;
+                return (T) new ProgramBoImpl();
             default:
                 return null;
         }
